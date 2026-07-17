@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CompareX – Smart Text & File Comparison Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d0f14;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2333;
+            --bg-input: #0d1117;
+            --bg-hover: #2d3748;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #484f58;
+            --border-color: #30363d;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --green: #3fb950;
+            --green-bg: rgba(63, 185, 80, 0.15);
+            --red: #f85149;
+            --red-bg: rgba(248, 81, 73, 0.15);
+            --yellow: #d29922;
+            --yellow-bg: rgba(210, 153, 34, 0.15);
+            --blue: #58a6ff;
+            --blue-bg: rgba(88, 166, 255, 0.15);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'Courier New', monospace;
+            --header-height: 56px;
+            --toolbar-height: 48px;
+            --footer-height: 40px;
+        }
+
+        .light-mode {
+            --bg-primary: #f6f8fa;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f6f8fa;
+            --bg-hover: #e1e4e8;
+            --text-primary: #24292f;
+            --text-secondary: #57606a;
+            --text-muted: #8b949e;
+            --border-color: #d0d7de;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        html {
+            font-size: 14px;
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            flex-shrink: 0;
+            gap: 16px;
+            z-index: 100;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+        }
+        .header-logo svg {
+            width: 28px;
+            height: 28px;
+            color: var(--accent);
+        }
+        .header-nav {
+            display: flex;
+            gap: 2px;
+            margin-left: 24px;
+        }
+        .header-nav button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .header-nav button:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .header-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .header-actions button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            font-size: 1.1rem;
+        }
+        .header-actions button:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        /* Toolbar */
+        .toolbar {
+            height: var(--toolbar-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 8px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+        .toolbar-group {
+            display: flex;
+            gap: 2px;
+            align-items: center;
+            padding-right: 12px;
+            border-right: 1px solid var(--border-color);
+        }
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+        .toolbar button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .toolbar button:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .toolbar button.primary {
+            background: var(--accent);
+            color: #fff;
+        }
+        .toolbar button.primary:hover {
+            background: var(--accent-hover);
+        }
+        .toolbar .badge {
+            font-size: 0.65rem;
+            background: var(--bg-hover);
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: var(--text-secondary);
+        }
+
+        /* Search/Replace/Goto Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            min-width: 400px;
+            max-width: 600px;
+            box-shadow: var(--shadow);
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .modal h3 {
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .modal .form-group {
+            margin-bottom: 12px;
+        }
+        .modal .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        .modal .form-group input,
+        .modal .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+        .modal .form-group input:focus,
+        .modal .form-group select:focus {
+            border-color: var(--accent);
+        }
+        .modal .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+        .modal .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+        .modal .modal-actions button {
+            padding: 6px 16px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .modal .modal-actions button.primary {
+            background: var(--accent);
+            color: #fff;
+        }
+        .modal .modal-actions button.primary:hover {
+            background: var(--accent-hover);
+        }
+        .modal .modal-actions button.secondary {
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+        }
+        .modal .modal-actions button.secondary:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+        .modal .search-stats {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-align: center;
+        }
+        .modal .search-stats strong {
+            color: var(--text-primary);
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Input Panel */
+        .input-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            flex-shrink: 0;
+            height: 200px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+        .input-side {
+            display: flex;
+            flex-direction: column;
+            padding: 8px 12px 12px 12px;
+            position: relative;
+            border-right: 1px solid var(--border-color);
+        }
+        .input-side:last-child {
+            border-right: none;
+        }
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            flex-shrink: 0;
+        }
+        .input-header label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+        .input-header .actions {
+            display: flex;
+            gap: 2px;
+        }
+        .input-header .actions button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .input-header .actions button:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .input-editor {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            resize: none;
+            outline: none;
+            width: 100%;
+            min-height: 0;
+            transition: border-color var(--transition);
+        }
+        .input-editor:focus {
+            border-color: var(--accent);
+        }
+        .input-editor::placeholder {
+            color: var(--text-muted);
+        }
+        .input-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+        .input-stats span {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+        .drop-zone {
+            position: absolute;
+            inset: 0;
+            background: rgba(88, 166, 255, 0.05);
+            border: 2px dashed var(--accent);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--accent);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 10;
+        }
+        .drop-zone.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Compare Bar */
+        .compare-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+        .compare-bar .stats {
+            display: flex;
+            gap: 16px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+        .compare-bar .stats strong {
+            color: var(--text-primary);
+        }
+        .compare-bar .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .compare-bar .stat-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .stat-dot.green { background: var(--green); }
+        .stat-dot.red { background: var(--red); }
+        .stat-dot.yellow { background: var(--yellow); }
+        .stat-dot.blue { background: var(--blue); }
+
+        /* Result Panel */
+        .result-panel {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 0;
+            background: var(--bg-primary);
+            position: relative;
+        }
+        .result-side {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-right: 1px solid var(--border-color);
+            position: relative;
+        }
+        .result-side:last-child {
+            border-right: none;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 12px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .result-header .info {
+            display: flex;
+            gap: 12px;
+        }
+        .result-content {
+            flex: 1;
+            overflow: auto;
+            padding: 0;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            line-height: 1.8;
+            background: var(--bg-input);
+            position: relative;
+        }
+        .result-content pre {
+            margin: 0;
+            padding: 4px 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 100%;
+        }
+        .result-content .line {
+            display: flex;
+            align-items: flex-start;
+            padding: 2px 8px;
+            border-left: 3px solid transparent;
+            min-height: 1.8em;
+            transition: background 0.2s ease;
+        }
+        .result-content .line .num {
+            color: var(--text-muted);
+            min-width: 32px;
+            text-align: right;
+            padding-right: 12px;
+            user-select: none;
+            font-size: 0.65rem;
+            opacity: 0.6;
+            flex-shrink: 0;
+        }
+        .result-content .line .text {
+            flex: 1;
+            white-space: pre-wrap;
+            word-break: break-word;
+            padding: 0 4px;
+        }
+        .result-content .line.added {
+            background: var(--green-bg);
+            border-left-color: var(--green);
+        }
+        .result-content .line.removed {
+            background: var(--red-bg);
+            border-left-color: var(--red);
+        }
+        .result-content .line.modified {
+            background: var(--yellow-bg);
+            border-left-color: var(--yellow);
+        }
+        .result-content .line.moved {
+            background: var(--blue-bg);
+            border-left-color: var(--blue);
+        }
+        .result-content .line.empty {
+            opacity: 0.3;
+        }
+        .result-content .line.search-highlight {
+            background: rgba(88, 166, 255, 0.3) !important;
+            border-left-color: var(--accent) !important;
+        }
+        .result-content .line.search-current {
+            background: rgba(88, 166, 255, 0.5) !important;
+            border-left-color: var(--accent) !important;
+            box-shadow: 0 0 20px rgba(88, 166, 255, 0.2);
+        }
+
+        /* Word-level highlighting */
+        .result-content .text .hl-added {
+            background: rgba(63, 185, 80, 0.4);
+            border-radius: 2px;
+            padding: 0 2px;
+            font-weight: 600;
+        }
+        .result-content .text .hl-removed {
+            background: rgba(248, 81, 73, 0.4);
+            border-radius: 2px;
+            padding: 0 2px;
+            font-weight: 600;
+            text-decoration: line-through;
+        }
+        .result-content .text .hl-modified {
+            background: rgba(210, 153, 34, 0.4);
+            border-radius: 2px;
+            padding: 0 2px;
+            font-weight: 600;
+        }
+        .result-content .text .hl-moved {
+            background: rgba(88, 166, 255, 0.4);
+            border-radius: 2px;
+            padding: 0 2px;
+            font-weight: 600;
+        }
+        .result-content .text .search-match {
+            background: rgba(88, 166, 255, 0.4);
+            border-radius: 2px;
+            padding: 0 2px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .result-content .text .search-match.current {
+            background: rgba(88, 166, 255, 0.7);
+            box-shadow: 0 0 12px rgba(88, 166, 255, 0.3);
+        }
+
+        /* Minimap */
+        .minimap {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 40px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            opacity: 0.5;
+            overflow: hidden;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+            z-index: 5;
+        }
+        .minimap:hover {
+            opacity: 1;
+        }
+        .minimap .bar {
+            position: absolute;
+            left: 4px;
+            right: 4px;
+            height: 2px;
+            border-radius: 1px;
+            pointer-events: none;
+        }
+        .minimap .bar.green { background: var(--green); }
+        .minimap .bar.red { background: var(--red); }
+        .minimap .bar.yellow { background: var(--yellow); }
+        .minimap .bar.blue { background: var(--blue); }
+        .minimap .bar.search-match {
+            background: var(--accent);
+            height: 3px;
+        }
+
+        /* View options */
+        .view-options {
+            position: absolute;
+            top: 30px;
+            right: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px;
+            z-index: 50;
+            display: none;
+            min-width: 150px;
+            box-shadow: var(--shadow);
+        }
+        .view-options.active {
+            display: block;
+        }
+        .view-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background var(--transition);
+        }
+        .view-options label:hover {
+            background: var(--bg-hover);
+        }
+        .view-options input[type="checkbox"] {
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Footer */
+        .footer {
+            height: var(--footer-height);
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            gap: 16px;
+        }
+        .footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+        .footer a:hover {
+            color: var(--text-primary);
+        }
+        .footer .spacer {
+            flex: 1;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 60px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 999;
+            max-width: 360px;
+        }
+        .toast {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            font-size: 0.8rem;
+            animation: slideIn 0.3s ease;
+            color: var(--text-primary);
+        }
+        .toast.error {
+            border-left: 4px solid var(--red);
+        }
+        .toast.success {
+            border-left: 4px solid var(--green);
+        }
+        .toast.info {
+            border-left: 4px solid var(--accent);
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .input-panel {
+                grid-template-columns: 1fr;
+                height: 300px;
+            }
+            .input-side {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .input-side:last-child {
+                border-bottom: none;
+            }
+            .result-panel {
+                grid-template-columns: 1fr;
+            }
+            .result-side {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .result-side:last-child {
+                border-bottom: none;
+            }
+            .header-nav {
+                display: none;
+            }
+            .minimap {
+                width: 28px;
+            }
+            .modal {
+                min-width: 300px;
+                margin: 20px;
+            }
+        }
+
+        .loading .result-content {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .loading .result-content::after {
+            content: 'Comparing...';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h3" />
+                <path d="M16 3h3a2 2 0 0 1 2 2v14c0 1.1-.9 2-2 2h-3" />
+                <path d="M12 8v8" />
+                <path d="M8 12h8" />
+            </svg>
+            <span>CompareX</span>
+        </div>
+        <nav class="header-nav">
+            <button id="headerNew">New</button>
+            <button id="headerOpen">Open</button>
+            <button id="headerExport">Export</button>
+            <button id="headerSettings">Settings</button>
+            <button id="headerHelp">Help</button>
+        </nav>
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggle">🌓</button>
+            <button id="aboutBtn">ⓘ</button>
+        </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="toolbar" id="toolbar">
+        <div class="toolbar-group">
+            <button class="primary" id="compareBtn">▶ Compare</button>
+            <button id="swapBtn">⇄ Swap</button>
+            <button id="clearBtn">✕ Clear</button>
+        </div>
+        <div class="toolbar-group">
+            <button id="undoBtn">↩ Undo</button>
+            <button id="redoBtn">↪ Redo</button>
+        </div>
+        <div class="toolbar-group">
+            <button id="searchBtn">🔍 Search</button>
+            <button id="replaceBtn">✎ Replace</button>
+            <button id="gotoBtn">📌 Goto</button>
+        </div>
+        <div class="toolbar-group">
+            <button id="viewBtn">⊞ View</button>
+            <button id="minimapToggle">🗺 Minimap</button>
+        </div>
+        <div class="toolbar-group" style="margin-left:auto;">
+            <span class="badge" id="fileInfo">Ready</span>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+        <!-- Input Panel -->
+        <div class="input-panel" id="inputPanel">
+            <div class="input-side" id="leftSide">
+                <div class="input-header">
+                    <label>Left</label>
+                    <div class="actions">
+                        <button data-side="left" data-action="paste">📋 Paste</button>
+                        <button data-side="left" data-action="upload">📎 Upload</button>
+                        <button data-side="left" data-action="clear">✕</button>
+                    </div>
+                </div>
+                <textarea class="input-editor" id="leftEditor" placeholder="Paste or upload text here…" spellcheck="false"></textarea>
+                <div class="input-stats">
+                    <span id="leftChars">0 chars</span>
+                    <span id="leftWords">0 words</span>
+                    <span id="leftLines">0 lines</span>
+                </div>
+                <div class="drop-zone" id="leftDrop">📂 Drop file here</div>
+            </div>
+            <div class="input-side" id="rightSide">
+                <div class="input-header">
+                    <label>Right</label>
+                    <div class="actions">
+                        <button data-side="right" data-action="paste">📋 Paste</button>
+                        <button data-side="right" data-action="upload">📎 Upload</button>
+                        <button data-side="right" data-action="clear">✕</button>
+                    </div>
+                </div>
+                <textarea class="input-editor" id="rightEditor" placeholder="Paste or upload text here…" spellcheck="false"></textarea>
+                <div class="input-stats">
+                    <span id="rightChars">0 chars</span>
+                    <span id="rightWords">0 words</span>
+                    <span id="rightLines">0 lines</span>
+                </div>
+                <div class="drop-zone" id="rightDrop">📂 Drop file here</div>
+            </div>
+        </div>
+
+        <!-- Compare Bar -->
+        <div class="compare-bar" id="compareBar">
+            <button class="primary" id="compareBtn2">▶ Compare</button>
+            <div class="stats" id="statsDisplay">
+                <span class="stat-item"><span class="stat-dot green"></span> <strong id="statAdded">0</strong> added</span>
+                <span class="stat-item"><span class="stat-dot red"></span> <strong id="statRemoved">0</strong> removed</span>
+                <span class="stat-item"><span class="stat-dot yellow"></span> <strong id="statModified">0</strong> modified</span>
+                <span class="stat-item"><span class="stat-dot blue"></span> <strong id="statMoved">0</strong> moved</span>
+                <span class="stat-item">Similarity <strong id="statSimilarity">100%</strong></span>
+                <span class="stat-item">⏱ <span id="statTime">0ms</span></span>
+            </div>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="result-panel" id="resultPanel">
+            <div class="result-side" id="leftResult">
+                <div class="result-header">
+                    <span>Left</span>
+                    <div class="info">
+                        <span id="leftResultStats">0 lines</span>
+                    </div>
+                </div>
+                <div class="result-content" id="leftResultContent">
+                    <pre><div class="line"><span class="num">1</span><span class="text">—</span></div></pre>
+                </div>
+                <div class="minimap" id="leftMinimap"></div>
+            </div>
+            <div class="result-side" id="rightResult">
+                <div class="result-header">
+                    <span>Right</span>
+                    <div class="info">
+                        <span id="rightResultStats">0 lines</span>
+                    </div>
+                </div>
+                <div class="result-content" id="rightResultContent">
+                    <pre><div class="line"><span class="num">1</span><span class="text">—</span></div></pre>
+                </div>
+                <div class="minimap" id="rightMinimap"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search/Replace/Goto Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent">
+            <h3 id="modalTitle">🔍 Search</h3>
+            <div class="form-group">
+                <label id="modalLabel">Search for:</label>
+                <input type="text" id="modalInput" placeholder="Enter text to search..." />
+            </div>
+            <div id="replaceGroup" class="form-group" style="display:none;">
+                <label>Replace with:</label>
+                <input type="text" id="replaceInput" placeholder="Enter replacement text..." />
+            </div>
+            <div id="gotoGroup" class="form-group" style="display:none;">
+                <label>Line number:</label>
+                <input type="number" id="gotoInput" placeholder="Enter line number..." min="1" />
+            </div>
+            <div id="searchStats" class="search-stats">Found <strong id="matchCount">0</strong> matches</div>
+            <div class="modal-actions">
+                <button class="secondary" id="modalCancel">Cancel</button>
+                <button class="primary" id="modalAction">Search</button>
+                <button class="secondary" id="modalPrev" style="display:none;">⬅ Prev</button>
+                <button class="secondary" id="modalNext" style="display:none;">Next ➡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Options -->
+    <div class="view-options" id="viewOptions">
+        <label><input type="checkbox" id="viewLineNumbers" checked /> Line Numbers</label>
+        <label><input type="checkbox" id="viewWhitespace" /> Show Whitespace</label>
+        <label><input type="checkbox" id="viewWordWrap" checked /> Word Wrap</label>
+        <label><input type="checkbox" id="viewMinimap" checked /> Minimap</label>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <span>© 2026 CompareX</span>
+        <span>·</span>
+        <span>v1.0</span>
+        <span>·</span>
+        <a href="#" id="privacyLink">Privacy</a>
+        <a href="#" id="termsLink">Terms</a>
+        <span class="spacer"></span>
+        <span id="statusBar">Ready</span>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ============================================================
+        // COMPAREX - Complete Application with All Features
+        // ============================================================
+
+        (function() {
+            'use strict';
+
+            // ── DOM Refs ──
+            const leftEditor = document.getElementById('leftEditor');
+            const rightEditor = document.getElementById('rightEditor');
+            const leftResultContent = document.getElementById('leftResultContent');
+            const rightResultContent = document.getElementById('rightResultContent');
+            const leftMinimap = document.getElementById('leftMinimap');
+            const rightMinimap = document.getElementById('rightMinimap');
+            const toastContainer = document.getElementById('toastContainer');
+            const statusBar = document.getElementById('statusBar');
+
+            const statAdded = document.getElementById('statAdded');
+            const statRemoved = document.getElementById('statRemoved');
+            const statModified = document.getElementById('statModified');
+            const statMoved = document.getElementById('statMoved');
+            const statSimilarity = document.getElementById('statSimilarity');
+            const statTime = document.getElementById('statTime');
+
+            // Modal elements
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalLabel = document.getElementById('modalLabel');
+            const modalInput = document.getElementById('modalInput');
+            const replaceInput = document.getElementById('replaceInput');
+            const replaceGroup = document.getElementById('replaceGroup');
+            const gotoInput = document.getElementById('gotoInput');
+            const gotoGroup = document.getElementById('gotoGroup');
+            const modalAction = document.getElementById('modalAction');
+            const modalCancel = document.getElementById('modalCancel');
+            const modalPrev = document.getElementById('modalPrev');
+            const modalNext = document.getElementById('modalNext');
+            const searchStats = document.getElementById('searchStats');
+            const matchCount = document.getElementById('matchCount');
+
+            // View options
+            const viewOptions = document.getElementById('viewOptions');
+            const viewLineNumbers = document.getElementById('viewLineNumbers');
+            const viewWhitespace = document.getElementById('viewWhitespace');
+            const viewWordWrap = document.getElementById('viewWordWrap');
+            const viewMinimap = document.getElementById('viewMinimap');
+
+            let showMinimap = true;
+            let syncScroll = true;
+            let diffResult = null;
+            let historyLeft = [];
+            let historyRight = [];
+            let historyIndex = -1;
+
+            // Search state
+            let searchResults = [];
+            let searchIndex = 0;
+            let searchMode = 'search'; // 'search', 'replace', 'goto'
+
+            // ── Toast System ──
+            function showToast(message, type = 'info') {
+                const el = document.createElement('div');
+                el.className = `toast ${type}`;
+                el.textContent = message;
+                toastContainer.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    setTimeout(() => el.remove(), 300);
+                }, 3000);
+            }
+
+            // ── Update Stats ──
+            function updateInputStats() {
+                ['left', 'right'].forEach(side => {
+                    const editor = side === 'left' ? leftEditor : rightEditor;
+                    const text = editor.value;
+                    document.getElementById(side + 'Chars').textContent = text.length + ' chars';
+                    document.getElementById(side + 'Words').textContent = (text.trim() ? text.trim().split(/\s+/)
+                        .length : 0) + ' words';
+                    document.getElementById(side + 'Lines').textContent = text.split('\n').length + ' lines';
+                });
+            }
+
+            // ── Save History ──
+            function saveHistory() {
+                const leftText = leftEditor.value;
+                const rightText = rightEditor.value;
+                
+                if (historyLeft.length > 0 && historyLeft[historyLeft.length - 1] === leftText &&
+                    historyRight.length > 0 && historyRight[historyRight.length - 1] === rightText) {
+                    return;
+                }
+                
+                if (historyIndex < historyLeft.length - 1) {
+                    historyLeft.length = historyIndex + 1;
+                    historyRight.length = historyIndex + 1;
+                }
+                
+                historyLeft.push(leftText);
+                historyRight.push(rightText);
+                historyIndex = historyLeft.length - 1;
+                
+                if (historyLeft.length > 50) {
+                    historyLeft.shift();
+                    historyRight.shift();
+                    historyIndex--;
+                }
+            }
+
+            // ── Undo/Redo ──
+            function undo() {
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    leftEditor.value = historyLeft[historyIndex];
+                    rightEditor.value = historyRight[historyIndex];
+                    updateInputStats();
+                    showToast('Undo', 'info');
+                    setTimeout(performCompare, 200);
+                } else {
+                    showToast('Nothing to undo', 'info');
+                }
+            }
+
+            function redo() {
+                if (historyIndex < historyLeft.length - 1) {
+                    historyIndex++;
+                    leftEditor.value = historyLeft[historyIndex];
+                    rightEditor.value = historyRight[historyIndex];
+                    updateInputStats();
+                    showToast('Redo', 'info');
+                    setTimeout(performCompare, 200);
+                } else {
+                    showToast('Nothing to redo', 'info');
+                }
+            }
+
+            // ── Word-level Diff ──
+            function diffLinesWithWords(line1, line2) {
+                if (line1 === line2) {
+                    return { type: 'equal', left: line1, right: line2 };
+                }
+                
+                const words1 = line1.split(/\s+/);
+                const words2 = line2.split(/\s+/);
+                
+                if (words1.length === 0 || words2.length === 0) {
+                    return { type: 'modified', left: line1, right: line2 };
+                }
+                
+                const dp = Array.from({ length: words1.length + 1 }, () => new Array(words2.length + 1).fill(0));
+                for (let i = 1; i <= words1.length; i++) {
+                    for (let j = 1; j <= words2.length; j++) {
+                        if (words1[i-1] === words2[j-1]) {
+                            dp[i][j] = dp[i-1][j-1] + 1;
+                        } else {
+                            dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]);
+                        }
+                    }
+                }
+                
+                let leftWords = [];
+                let rightWords = [];
+                let i = words1.length, j = words2.length;
+                
+                while (i > 0 || j > 0) {
+                    if (i > 0 && j > 0 && words1[i-1] === words2[j-1]) {
+                        leftWords.unshift(words1[i-1]);
+                        rightWords.unshift(words2[j-1]);
+                        i--; j--;
+                    } else if (j > 0 && (i === 0 || dp[i][j-1] >= dp[i-1][j])) {
+                        rightWords.unshift('<span class="hl-added">' + words2[j-1] + '</span>');
+                        leftWords.unshift('—');
+                        j--;
+                    } else if (i > 0 && (j === 0 || dp[i-1][j] > dp[i][j-1])) {
+                        leftWords.unshift('<span class="hl-removed">' + words1[i-1] + '</span>');
+                        rightWords.unshift('—');
+                        i--;
+                    }
+                }
+                
+                let leftResult = leftWords.join(' ');
+                let rightResult = rightWords.join(' ');
+                
+                const commonWords = words1.filter(w => words2.includes(w));
+                const similarity = commonWords.length / Math.max(words1.length, words2.length);
+                
+                if (similarity > 0.3 && line1 !== line2) {
+                    return { 
+                        type: 'modified', 
+                        left: leftResult, 
+                        right: rightResult,
+                        leftRaw: line1,
+                        rightRaw: line2
+                    };
+                } else if (line1 === '') {
+                    return { type: 'added', left: '', right: line2 };
+                } else if (line2 === '') {
+                    return { type: 'removed', left: line1, right: '' };
+                } else {
+                    return { 
+                        type: 'modified', 
+                        left: leftResult, 
+                        right: rightResult,
+                        leftRaw: line1,
+                        rightRaw: line2
+                    };
+                }
+            }
+
+            // ── Diff Algorithm ──
+            function computeDiff(text1, text2) {
+                const start = performance.now();
+                const lines1 = text1.split('\n');
+                const lines2 = text2.split('\n');
+
+                const n = lines1.length,
+                    m = lines2.length;
+                const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+
+                for (let i = 1; i <= n; i++) {
+                    for (let j = 1; j <= m; j++) {
+                        if (lines1[i - 1] === lines2[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+                        else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                    }
+                }
+
+                const changes = [];
+                let i = n,
+                    j = m;
+                while (i > 0 || j > 0) {
+                    if (i > 0 && j > 0 && lines1[i - 1] === lines2[j - 1]) {
+                        const diff = diffLinesWithWords(lines1[i - 1], lines2[j - 1]);
+                        changes.push({ 
+                            type: 'equal', 
+                            left: diff.left, 
+                            right: diff.right,
+                            leftRaw: lines1[i - 1],
+                            rightRaw: lines2[j - 1]
+                        });
+                        i--;
+                        j--;
+                    } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+                        const leftLine = i > 0 && i <= lines1.length ? lines1[i-1] : '';
+                        const rightLine = lines2[j - 1];
+                        const diff = diffLinesWithWords(leftLine, rightLine);
+                        changes.push({ 
+                            type: 'added', 
+                            left: diff.left || '', 
+                            right: diff.right || rightLine,
+                            leftRaw: leftLine,
+                            rightRaw: rightLine
+                        });
+                        j--;
+                    } else if (i > 0 && (j === 0 || dp[i - 1][j] > dp[i][j - 1])) {
+                        const leftLine = lines1[i - 1];
+                        const rightLine = j > 0 && j <= lines2.length ? lines2[j-1] : '';
+                        const diff = diffLinesWithWords(leftLine, rightLine);
+                        changes.push({ 
+                            type: 'removed', 
+                            left: diff.left || leftLine, 
+                            right: diff.right || '',
+                            leftRaw: leftLine,
+                            rightRaw: rightLine
+                        });
+                        i--;
+                    }
+                }
+                changes.reverse();
+
+                const processed = [];
+                let idx = 0;
+                while (idx < changes.length) {
+                    const current = changes[idx];
+                    
+                    if (idx + 1 < changes.length &&
+                        (current.type === 'removed' || current.type === 'added') &&
+                        (changes[idx + 1].type === 'added' || changes[idx + 1].type === 'removed')) {
+                        
+                        const next = changes[idx + 1];
+                        const leftText = current.type === 'removed' ? current.leftRaw : next.leftRaw;
+                        const rightText = current.type === 'added' ? current.rightRaw : next.rightRaw;
+                        
+                        const words1 = (leftText || '').split(/\s+/).filter(w => w.length > 0);
+                        const words2 = (rightText || '').split(/\s+/).filter(w => w.length > 0);
+                        const common = words1.filter(w => words2.includes(w));
+                        const similarity = words1.length > 0 && words2.length > 0 ? 
+                            common.length / Math.max(words1.length, words2.length) : 0;
+                        
+                        if (similarity > 0.3 && leftText && rightText && leftText !== rightText) {
+                            const diff = diffLinesWithWords(leftText, rightText);
+                            processed.push({
+                                type: 'modified',
+                                left: diff.left,
+                                right: diff.right,
+                                leftRaw: leftText,
+                                rightRaw: rightText
+                            });
+                            idx += 2;
+                            continue;
+                        }
+                    }
+                    
+                    processed.push(current);
+                    idx++;
+                }
+
+                let added = 0,
+                    removed = 0,
+                    modified = 0,
+                    moved = 0,
+                    equal = 0;
+                for (const c of processed) {
+                    switch (c.type) {
+                        case 'added':
+                            added++;
+                            break;
+                        case 'removed':
+                            removed++;
+                            break;
+                        case 'modified':
+                            modified++;
+                            break;
+                        case 'moved':
+                            moved++;
+                            break;
+                        case 'equal':
+                            equal++;
+                            break;
+                    }
+                }
+
+                const total = Math.max(lines1.length, lines2.length) || 1;
+                const similarity = Math.round((equal / total) * 100);
+
+                return {
+                    changes: processed,
+                    stats: { added, removed, modified, moved, equal, similarity, totalChanges: added + removed +
+                            modified + moved },
+                    time: Math.round(performance.now() - start),
+                    lines1: lines1.length,
+                    lines2: lines2.length
+                };
+            }
+
+            // ── Render Diff ──
+            function renderDiff(result) {
+                if (!result) {
+                    leftResultContent.innerHTML = '<pre><div class="line"><span class="num">1</span><span class="text">—</span></div></pre>';
+                    rightResultContent.innerHTML =
+                    '<pre><div class="line"><span class="num">1</span><span class="text">—</span></div></pre>';
+                    leftMinimap.innerHTML = '';
+                    rightMinimap.innerHTML = '';
+                    return;
+                }
+
+                const { changes } = result;
+                const leftLines = [];
+                const rightLines = [];
+                let leftNum = 1,
+                    rightNum = 1;
+
+                for (const c of changes) {
+                    switch (c.type) {
+                        case 'equal':
+                            leftLines.push({ num: leftNum++, text: c.left || c.leftRaw, type: 'equal' });
+                            rightLines.push({ num: rightNum++, text: c.right || c.rightRaw, type: 'equal' });
+                            break;
+                        case 'removed':
+                            leftLines.push({ num: leftNum++, text: c.left || c.leftRaw, type: 'removed' });
+                            rightLines.push({ num: null, text: '', type: 'empty' });
+                            break;
+                        case 'added':
+                            leftLines.push({ num: null, text: '', type: 'empty' });
+                            rightLines.push({ num: rightNum++, text: c.right || c.rightRaw, type: 'added' });
+                            break;
+                        case 'modified':
+                            leftLines.push({ num: leftNum++, text: c.left || c.leftRaw, type: 'modified' });
+                            rightLines.push({ num: rightNum++, text: c.right || c.rightRaw, type: 'modified' });
+                            break;
+                        case 'moved':
+                            leftLines.push({ num: leftNum++, text: c.left || c.leftRaw, type: 'moved' });
+                            rightLines.push({ num: rightNum++, text: c.right || c.rightRaw, type: 'moved' });
+                            break;
+                    }
+                }
+
+                function renderLines(lines) {
+                    let html = '<pre>';
+                    for (const l of lines) {
+                        const cls = l.type !== 'equal' && l.type !== 'empty' ? l.type : '';
+                        const num = l.num !== null ? l.num : ' ';
+                        let text = l.text || '—';
+                        
+                        // Apply word wrap
+                        if (!viewWordWrap.checked) {
+                            text = text.replace(/\n/g, '↵');
+                        }
+                        
+                        // Show whitespace
+                        if (viewWhitespace.checked) {
+                            text = text.replace(/ /g, '·').replace(/\t/g, '→');
+                        }
+                        
+                        // Line numbers
+                        if (!viewLineNumbers.checked) {
+                            html += `<div class="line ${cls}"><span class="text">${text}</span></div>`;
+                        } else {
+                            html += `<div class="line ${cls}"><span class="num">${num}</span><span class="text">${text}</span></div>`;
+                        }
+                    }
+                    html += '</pre>';
+                    return html;
+                }
+
+                leftResultContent.innerHTML = renderLines(leftLines);
+                rightResultContent.innerHTML = renderLines(rightLines);
+
+                statAdded.textContent = result.stats.added || 0;
+                statRemoved.textContent = result.stats.removed || 0;
+                statModified.textContent = result.stats.modified || 0;
+                statMoved.textContent = result.stats.moved || 0;
+                statSimilarity.textContent = (result.stats.similarity || 100) + '%';
+                statTime.textContent = (result.time || 0) + 'ms';
+
+                document.getElementById('leftResultStats').textContent = leftLines.length + ' lines';
+                document.getElementById('rightResultStats').textContent = rightLines.length + ' lines';
+                statusBar.textContent = `Compared · ${result.stats.similarity || 100}% similar`;
+
+                if (showMinimap && viewMinimap.checked) {
+                    updateMinimap(leftLines, rightLines);
+                }
+            }
+
+            function updateMinimap(leftLines, rightLines) {
+                const total = Math.max(leftLines.length, rightLines.length, 1);
+                [leftMinimap, rightMinimap].forEach((map, idx) => {
+                    const lines = idx === 0 ? leftLines : rightLines;
+                    map.innerHTML = '';
+                    const height = map.clientHeight || 100;
+                    for (let i = 0; i < lines.length; i++) {
+                        const l = lines[i];
+                        if (l.type !== 'equal' && l.type !== 'empty') {
+                            const bar = document.createElement('div');
+                            bar.className = `bar ${l.type}`;
+                            bar.style.top = ((i / total) * height) + 'px';
+                            map.appendChild(bar);
+                        }
+                    }
+                });
+            }
+
+            // ── Search Feature ──
+            function performSearch(searchText, side = 'both') {
+                searchResults = [];
+                searchIndex = 0;
+                
+                const contents = [];
+                if (side === 'both' || side === 'left') {
+                    contents.push({ side: 'left', el: leftResultContent, text: leftResultContent.innerText });
+                }
+                if (side === 'both' || side === 'right') {
+                    contents.push({ side: 'right', el: rightResultContent, text: rightResultContent.innerText });
+                }
+                
+                // Clear previous highlights
+                document.querySelectorAll('.search-match, .search-current, .search-highlight').forEach(el => {
+                    el.classList.remove('search-match', 'search-current', 'search-highlight');
+                });
+                
+                if (!searchText || searchText.trim() === '') {
+                    matchCount.textContent = '0';
+                    searchStats.style.display = 'none';
+                    return;
+                }
+                
+                const regex = new RegExp(searchText, 'gi');
+                let totalMatches = 0;
+                
+                contents.forEach(({ side, el }) => {
+                    const lines = el.querySelectorAll('.line .text');
+                    lines.forEach((lineEl, lineIndex) => {
+                        const text = lineEl.textContent;
+                        let match;
+                        let lastIndex = 0;
+                        const matches = [];
+                        
+                        while ((match = regex.exec(text)) !== null) {
+                            matches.push({
+                                start: match.index,
+                                end: match.index + match[0].length,
+                                text: match[0],
+                                line: lineIndex,
+                                side: side,
+                                element: lineEl
+                            });
+                            totalMatches++;
+                        }
+                        
+                        // Highlight matches in this line
+                        if (matches.length > 0) {
+                            let html = '';
+                            let pos = 0;
+                            matches.forEach((m, idx) => {
+                                html += text.substring(pos, m.start);
+                                html += `<span class="search-match" data-match-index="${searchResults.length + idx}">${text.substring(m.start, m.end)}</span>`;
+                                pos = m.end;
+                                searchResults.push(m);
+                            });
+                            html += text.substring(pos);
+                            lineEl.innerHTML = html;
+                            
+                            // Highlight the line
+                            const lineDiv = lineEl.closest('.line');
+                            if (lineDiv) {
+                                lineDiv.classList.add('search-highlight');
+                            }
+                        }
+                    });
+                });
+                
+                // Update match count
+                matchCount.textContent = totalMatches;
+                searchStats.style.display = totalMatches > 0 ? 'block' : 'none';
+                
+                if (totalMatches > 0) {
+                    showToast(`Found ${totalMatches} matches`, 'success');
+                    navigateSearch(0);
+                } else {
+                    showToast('No matches found', 'info');
+                }
+            }
+
+            function navigateSearch(direction) {
+                const matches = document.querySelectorAll('.search-match');
+                if (matches.length === 0) return;
+                
+                // Remove current highlight
+                document.querySelectorAll('.search-current').forEach(el => {
+                    el.classList.remove('search-current');
+                });
+                document.querySelectorAll('.line.search-current').forEach(el => {
+                    el.classList.remove('search-current');
+                });
+                
+                searchIndex = (searchIndex + direction + matches.length) % matches.length;
+                const current = matches[searchIndex];
+                current.classList.add('search-current');
+                
+                // Highlight the line
+                const lineDiv = current.closest('.line');
+                if (lineDiv) {
+                    lineDiv.classList.add('search-current');
+                    lineDiv.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                }
+                
+                matchCount.textContent = `${searchIndex + 1} / ${matches.length}`;
+                showToast(`Match ${searchIndex + 1} of ${matches.length}`, 'info');
+            }
+
+            // ── Replace Feature ──
+            function performReplace(searchText, replaceText) {
+                if (!searchText || searchText.trim() === '') {
+                    showToast('Please enter text to replace', 'error');
+                    return;
+                }
+                
+                const leftText = leftEditor.value;
+                const rightText = rightEditor.value;
+                
+                const regex = new RegExp(searchText, 'g');
+                const newLeft = leftText.replace(regex, replaceText);
+                const newRight = rightText.replace(regex, replaceText);
+                
+                leftEditor.value = newLeft;
+                rightEditor.value = newRight;
+                updateInputStats();
+                saveHistory();
+                showToast('Replaced all occurrences', 'success');
+                setTimeout(performCompare, 200);
+            }
+
+            // ── Goto Line ──
+            function gotoLine(lineNumber) {
+                const lines = leftResultContent.querySelectorAll('.line');
+                if (lineNumber >= 1 && lineNumber <= lines.length) {
+                    const target = lines[lineNumber - 1];
+                    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    target.style.transition = 'background 0.3s';
+                    target.style.background = 'var(--accent-bg)';
+                    setTimeout(() => {
+                        target.style.background = '';
+                    }, 1500);
+                    showToast(`Jumped to line ${lineNumber}`, 'success');
+                } else {
+                    showToast(`Line ${lineNumber} not found`, 'error');
+                }
+            }
+
+            // ── Modal System ──
+            function openModal(mode) {
+                searchMode = mode;
+                searchResults = [];
+                searchIndex = 0;
+                
+                // Reset UI
+                replaceGroup.style.display = 'none';
+                gotoGroup.style.display = 'none';
+                modalPrev.style.display = 'none';
+                modalNext.style.display = 'none';
+                searchStats.style.display = 'none';
+                modalInput.value = '';
+                replaceInput.value = '';
+                gotoInput.value = '';
+                
+                switch (mode) {
+                    case 'search':
+                        modalTitle.textContent = '🔍 Search';
+                        modalLabel.textContent = 'Search for:';
+                        modalAction.textContent = 'Search';
+                        modalPrev.style.display = 'inline-block';
+                        modalNext.style.display = 'inline-block';
+                        modalInput.placeholder = 'Enter text to search...';
+                        modalAction.onclick = () => {
+                            performSearch(modalInput.value);
+                            if (document.querySelectorAll('.search-match').length > 0) {
+                                modalPrev.style.display = 'inline-block';
+                                modalNext.style.display = 'inline-block';
+                            }
+                        };
+                        modalPrev.onclick = () => navigateSearch(-1);
+                        modalNext.onclick = () => navigateSearch(1);
+                        break;
+                    case 'replace':
+                        modalTitle.textContent = '✎ Replace';
+                        modalLabel.textContent = 'Find:';
+                        replaceGroup.style.display = 'block';
+                        modalAction.textContent = 'Replace All';
+                        modalInput.placeholder = 'Find...';
+                        replaceInput.placeholder = 'Replace with...';
+                        modalAction.onclick = () => {
+                            performReplace(modalInput.value, replaceInput.value);
+                            modalOverlay.classList.remove('active');
+                        };
+                        break;
+                    case 'goto':
+                        modalTitle.textContent = '📌 Go to Line';
+                        modalLabel.textContent = 'Line Number:';
+                        gotoGroup.style.display = 'block';
+                        modalAction.textContent = 'Go';
+                        gotoInput.placeholder = 'Enter line number...';
+                        modalAction.onclick = () => {
+                            const line = parseInt(gotoInput.value);
+                            if (!isNaN(line) && line > 0) {
+                                gotoLine(line);
+                                modalOverlay.classList.remove('active');
+                            } else {
+                                showToast('Please enter a valid line number', 'error');
+                            }
+                        };
+                        break;
+                }
+                
+                modalOverlay.classList.add('active');
+                setTimeout(() => modalInput.focus(), 100);
+            }
+
+            // ── Compare Action ──
+            function performCompare() {
+                const left = leftEditor.value;
+                const right = rightEditor.value;
+
+                if (!left.trim() && !right.trim()) {
+                    showToast('Please enter text or upload files to compare.', 'info');
+                    return;
+                }
+                if (!left.trim()) { showToast('Left input is empty.', 'error'); return; }
+                if (!right.trim()) { showToast('Right input is empty.', 'error'); return; }
+
+                document.querySelector('.main').classList.add('loading');
+                statusBar.textContent = 'Comparing...';
+
+                setTimeout(() => {
+                    try {
+                        diffResult = computeDiff(left, right);
+                        renderDiff(diffResult);
+                        showToast('Comparison complete!', 'success');
+                    } catch (e) {
+                        showToast('Comparison failed: ' + e.message, 'error');
+                    } finally {
+                        document.querySelector('.main').classList.remove('loading');
+                    }
+                }, 100);
+            }
+
+            // ── Sync Scroll ──
+            function setupSyncScroll() {
+                let scrolling = false;
+                const sync = (from, to) => {
+                    if (!syncScroll || scrolling) return;
+                    scrolling = true;
+                    to.scrollTop = from.scrollTop;
+                    requestAnimationFrame(() => { scrolling = false; });
+                };
+                leftResultContent.addEventListener('scroll', () => sync(leftResultContent, rightResultContent));
+                rightResultContent.addEventListener('scroll', () => sync(rightResultContent, leftResultContent));
+            }
+
+            // ── Drag & Drop ──
+            function setupDragDrop(side) {
+                const dropEl = document.getElementById(side + 'Drop');
+                const editor = document.getElementById(side + 'Editor');
+                dropEl.addEventListener('dragover', (e) => { e.preventDefault();
+                    dropEl.classList.add('active'); });
+                dropEl.addEventListener('dragleave', () => dropEl.classList.remove('active'));
+                dropEl.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropEl.classList.remove('active');
+                    const files = e.dataTransfer.files;
+                    if (files.length) {
+                        const file = files[0];
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            editor.value = ev.target.result;
+                            updateInputStats();
+                            saveHistory();
+                            showToast('Loaded ' + file.name, 'success');
+                            setTimeout(performCompare, 200);
+                        };
+                        reader.onerror = () => showToast('Failed to read file', 'error');
+                        reader.readAsText(file);
+                    }
+                });
+            }
+
+            // ── File Upload ──
+            function handleUpload(side) {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.txt,.csv,.json,.xml,.html,.css,.js,.ts,.java,.py,.c,.cpp,.go,.php,.sql,.md,.log';
+                input.onchange = () => {
+                    if (input.files.length) {
+                        const file = input.files[0];
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            const editor = side === 'left' ? leftEditor : rightEditor;
+                            editor.value = e.target.result;
+                            updateInputStats();
+                            saveHistory();
+                            showToast('Loaded ' + file.name, 'success');
+                            setTimeout(performCompare, 200);
+                        };
+                        reader.onerror = () => showToast('Failed to read file', 'error');
+                        reader.readAsText(file);
+                    }
+                };
+                input.click();
+            }
+
+            // ── Clipboard Paste ──
+            async function handlePaste(side) {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    const editor = side === 'left' ? leftEditor : rightEditor;
+                    editor.value = text;
+                    updateInputStats();
+                    saveHistory();
+                    showToast('Pasted from clipboard', 'success');
+                    setTimeout(performCompare, 200);
+                } catch (e) {
+                    showToast('Failed to read clipboard', 'error');
+                }
+            }
+
+            // ── Export ──
+            function exportComparison() {
+                if (!diffResult) {
+                    showToast('No comparison to export', 'info');
+                    return;
+                }
+                
+                const data = {
+                    left: leftEditor.value,
+                    right: rightEditor.value,
+                    diff: diffResult,
+                    timestamp: new Date().toISOString()
+                };
+                
+                const json = JSON.stringify(data, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `comparison-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Export successful!', 'success');
+            }
+
+            // ── Init ──
+            function init() {
+                // Input events
+                leftEditor.addEventListener('input', () => {
+                    updateInputStats();
+                    saveHistory();
+                });
+                rightEditor.addEventListener('input', () => {
+                    updateInputStats();
+                    saveHistory();
+                });
+                updateInputStats();
+
+                // Compare buttons
+                document.getElementById('compareBtn').addEventListener('click', performCompare);
+                document.getElementById('compareBtn2').addEventListener('click', performCompare);
+
+                // Swap
+                document.getElementById('swapBtn').addEventListener('click', () => {
+                    const tmp = leftEditor.value;
+                    leftEditor.value = rightEditor.value;
+                    rightEditor.value = tmp;
+                    updateInputStats();
+                    saveHistory();
+                    showToast('Swapped inputs', 'info');
+                    setTimeout(performCompare, 200);
+                });
+
+                // Clear
+                document.getElementById('clearBtn').addEventListener('click', () => {
+                    leftEditor.value = '';
+                    rightEditor.value = '';
+                    updateInputStats();
+                    saveHistory();
+                    diffResult = null;
+                    renderDiff(null);
+                    showToast('Cleared all', 'info');
+                });
+
+                // Undo/Redo
+                document.getElementById('undoBtn').addEventListener('click', undo);
+                document.getElementById('redoBtn').addEventListener('click', redo);
+
+                // Search
+                document.getElementById('searchBtn').addEventListener('click', () => openModal('search'));
+
+                // Replace
+                document.getElementById('replaceBtn').addEventListener('click', () => openModal('replace'));
+
+                // Goto
+                document.getElementById('gotoBtn').addEventListener('click', () => openModal('goto'));
+
+                // View
+                document.getElementById('viewBtn').addEventListener('click', () => {
+                    viewOptions.classList.toggle('active');
+                });
+
+                // View options
+                viewLineNumbers.addEventListener('change', () => {
+                    if (diffResult) renderDiff(diffResult);
+                });
+                viewWhitespace.addEventListener('change', () => {
+                    if (diffResult) renderDiff(diffResult);
+                });
+                viewWordWrap.addEventListener('change', () => {
+                    if (diffResult) renderDiff(diffResult);
+                });
+                viewMinimap.addEventListener('change', () => {
+                    if (diffResult) renderDiff(diffResult);
+                });
+
+                // Minimap toggle
+                document.getElementById('minimapToggle').addEventListener('click', () => {
+                    showMinimap = !showMinimap;
+                    viewMinimap.checked = showMinimap;
+                    document.querySelectorAll('.minimap').forEach(el => el.style.display = showMinimap ? '' : 'none');
+                    showToast(showMinimap ? 'Minimap shown' : 'Minimap hidden', 'info');
+                });
+
+                // Modal controls
+                modalCancel.addEventListener('click', () => {
+                    modalOverlay.classList.remove('active');
+                });
+                modalOverlay.addEventListener('click', (e) => {
+                    if (e.target === modalOverlay) {
+                        modalOverlay.classList.remove('active');
+                    }
+                });
+                modalInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        if (searchMode === 'search') {
+                            performSearch(modalInput.value);
+                            if (document.querySelectorAll('.search-match').length > 0) {
+                                modalPrev.style.display = 'inline-block';
+                                modalNext.style.display = 'inline-block';
+                            }
+                        } else if (searchMode === 'replace') {
+                            performReplace(modalInput.value, replaceInput.value);
+                            modalOverlay.classList.remove('active');
+                        } else if (searchMode === 'goto') {
+                            const line = parseInt(modalInput.value);
+                            if (!isNaN(line) && line > 0) {
+                                gotoLine(line);
+                                modalOverlay.classList.remove('active');
+                            }
+                        }
+                    }
+                });
+
+                // Upload buttons
+                document.querySelectorAll('[data-action="upload"]').forEach(btn => {
+                    btn.addEventListener('click', () => handleUpload(btn.dataset.side));
+                });
+
+                // Paste buttons
+                document.querySelectorAll('[data-action="paste"]').forEach(btn => {
+                    btn.addEventListener('click', () => handlePaste(btn.dataset.side));
+                });
+
+                // Clear side buttons
+                document.querySelectorAll('.input-side [data-action="clear"]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const editor = btn.closest('.input-side').querySelector('.input-editor');
+                        editor.value = '';
+                        updateInputStats();
+                        saveHistory();
+                        const left = leftEditor.value.trim();
+                        const right = rightEditor.value.trim();
+                        if (left && right) setTimeout(performCompare, 200);
+                        else { diffResult = null;
+                            renderDiff(null); }
+                    });
+                });
+
+                // Theme toggle
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    document.body.classList.toggle('light-mode');
+                    showToast('Theme toggled', 'info');
+                });
+
+                // Header buttons
+                document.getElementById('headerNew').addEventListener('click', () => {
+                    if (confirm('Clear all content?')) {
+                        leftEditor.value = '';
+                        rightEditor.value = '';
+                        updateInputStats();
+                        saveHistory();
+                        diffResult = null;
+                        renderDiff(null);
+                        showToast('New comparison started', 'info');
+                    }
+                });
+
+                document.getElementById('headerOpen').addEventListener('click', () => {
+                    document.getElementById('leftEditor').focus();
+                    showToast('Paste or upload your text to begin', 'info');
+                });
+
+                document.getElementById('headerExport').addEventListener('click', exportComparison);
+
+                document.getElementById('headerSettings').addEventListener('click', () => {
+                    showToast('Settings panel coming soon!', 'info');
+                });
+
+                document.getElementById('headerHelp').addEventListener('click', () => {
+                    showToast('Help: Compare text by pasting or uploading files. Use Ctrl+Enter to compare.', 'info');
+                });
+
+                document.getElementById('aboutBtn').addEventListener('click', () => {
+                    showToast('CompareX v2.0 - Smart Text & File Comparison Tool', 'info');
+                });
+
+                // Footer links
+                document.getElementById('privacyLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showToast('Privacy Policy: Your data stays local and is never uploaded.', 'info');
+                });
+
+                document.getElementById('termsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showToast('Terms: Free to use. No data collection.', 'info');
+                });
+
+                // Drag and drop
+                setupDragDrop('left');
+                setupDragDrop('right');
+
+                // Sync scroll
+                setupSyncScroll();
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        performCompare();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+                        e.preventDefault();
+                        undo();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && (e.key === 'Z' || (e.key === 'y'))) {
+                        e.preventDefault();
+                        redo();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                        e.preventDefault();
+                        exportComparison();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                        e.preventDefault();
+                        openModal('search');
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'h') {
+                        e.preventDefault();
+                        openModal('replace');
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'g') {
+                        e.preventDefault();
+                        openModal('goto');
+                    }
+                    if (e.key === 'Escape') {
+                        modalOverlay.classList.remove('active');
+                        viewOptions.classList.remove('active');
+                    }
+                });
+
+                // Load sample data
+                leftEditor.value = `I am good
+        This is a test
+        Hello world
+        The quick brown fox
+        Sample text for comparison
+        Search for this text
+        Another line with search`;
+
+                rightEditor.value = `I am goodd
+        This is a test
+        Hello word
+        The quick brown foxx
+        Sample text for comparisonn
+        Search for this text
+        Another line with search`;
+
+                updateInputStats();
+                saveHistory();
+                setTimeout(performCompare, 300);
+
+                statusBar.textContent = 'Ready';
+                showToast('Welcome to CompareX! All features enabled!', 'success');
+
+                // Handle resize for minimap
+                window.addEventListener('resize', () => {
+                    if (diffResult) renderDiff(diffResult);
+                });
+
+                // Minimap click navigation
+                document.querySelectorAll('.minimap').forEach(map => {
+                    const side = map.id === 'leftMinimap' ? 'left' : 'right';
+                    const content = side === 'left' ? leftResultContent : rightResultContent;
+                    map.addEventListener('click', (e) => {
+                        const rect = map.getBoundingClientRect();
+                        const y = (e.clientY - rect.top) / rect.height;
+                        const scrollHeight = content.scrollHeight;
+                        const clientHeight = content.clientHeight;
+                        content.scrollTop = (y * scrollHeight) - (clientHeight / 2);
+                    });
+                });
+
+                console.log('🚀 CompareX v2.0 initialized with all features');
+            }
+
+            // ── Start ──
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+
+        })();
+    </script>
+
+</body>
+</html>
